@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Portfolio</title>
+    <!-- Google Fonts: Noto Sans JP (本文) + Montserrat (英字見出し) + Zen Kaku Gothic New (日本語見出し) -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Noto+Sans+JP:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome CDN for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" xintegrity="sha512-SnH5WK+bZxgPHs44uWIX+LLMDJd/r3V/2WdM6/bV6n5sW6d4iM6i3Qj6P5/F4k8G3R0I3j2g+gP0m3O6R6/k9A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        /* ---------------------------------- */
+        /* グローバルスタイルと変数設定 */
+        /* ---------------------------------- */
+        :root {
+            /* 配色: 白・灰色・黒を基調としたモノトーン + アクセント */
+            --color-primary: #111827; /* ほぼ黒 */
+            --color-accent: #7C3AED; /* バイオレットパープル */
+            --color-accent-light: #A78BFA; /* 明るい紫（グラデーション用） */
+            --color-accent-glow: rgba(124, 58, 237, 0.5); /* 間接照明用の光 */
+            --color-text: #4B5563; /* ダークグレー */
+            --color-background-light: #FFFFFF;
+            --color-background-gray: #F3F4F6;
+            --spacing-unit: 1.5rem;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            color: var(--color-text);
+            background-color: var(--color-background-light);
+            line-height: 1.8;
+            /* スクロール時の視覚的なスムーズさを追加 */
+            scroll-behavior: smooth;
+        }
+
+        /* 見出し用フォント設定：英字はMontserrat、日本語はZen Kaku Gothic Newを使用 */
+        h1, h2, h3, .logo, .section-title {
+            font-family: 'Montserrat', 'Zen Kaku Gothic New', sans-serif;
+            font-weight: 800; /* より太く */
+            color: var(--color-primary);
+            letter-spacing: 0.1em; /* 文字間をさらに広げてインパクトを出す */
+            text-transform: uppercase; /* 英字を大文字に統一 */
+        }
+
+        /* ---------------------------------- */
+        /* レイアウトとユーティリティ */
+        /* ---------------------------------- */
+        .container {
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 0 var(--spacing-unit);
+        }
+
+        .section-padding {
+            padding: 4rem var(--spacing-unit);
+        }
+
+        /* セクションタイトル装飾 */
+        .section-title {
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 2.5rem;
+            position: relative;
+            display: inline-block;
+            color: var(--color-primary);
+            width: 100%;
+        }
+
+        /* セクションタイトル装飾：グラデーションラインに変更 + 発光 */
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 6px;
+            background: linear-gradient(to right, var(--color-accent), var(--color-accent-light));
+            margin: 1rem auto 0;
+            border-radius: 3px;
+            box-shadow: 0 0 10px var(--color-accent-glow); /* ライン自体を発光させる */
+        }
+
+        /* アニメーション用クラス（スクロールでふわっと表示） */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s cubic-bezier(0.5, 0, 0, 1);
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ---------------------------------- */
+        /* ヒーローセクション（新規追加） */
+        /* ---------------------------------- */
+        #hero {
+            /* プログラミングコードの画像（Unsplash） */
+            background-image: url('https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            height: 350px; /* 高さを指定 */
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            text-align: center;
+        }
+
+        /* 画像の上に暗いフィルターをかけて文字を読みやすくする */
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(17, 24, 39, 0.75); /* 濃いグレーの透過 */
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            padding: 0 var(--spacing-unit);
+            /* 初期状態でアニメーション */
+            animation: fadeInDown 1s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-content h1 {
+            color: #FFFFFF;
+            font-size: 3rem; /* サイズアップ */
+            margin-bottom: 1rem;
+            /* ネオン風のテキストシャドウ（間接照明効果） */
+            text-shadow: 0 0 20px rgba(167, 139, 250, 0.6), 0 4px 6px rgba(0, 0, 0, 0.3);
+            letter-spacing: 3px;
+            /* テキストグラデーションでさらに目を引く */
+            background: linear-gradient(to right, #FFFFFF, #C4B5FD);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            color: #E5E7EB;
+            font-weight: 700; /* 太字にして読みやすく */
+            letter-spacing: 1px;
+        }
+
+        /* ---------------------------------- */
+        /* 1. ヘッダー */
+        /* ---------------------------------- */
+        header {
+            background-color: var(--color-primary);
+            color: var(--color-background-light);
+            padding: 1rem 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100; /* 常に最前面 */
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        
+        /* 簡易ナビゲーション */
+        .nav-links a {
+            color: #E5E7EB;
+            text-decoration: none;
+            margin-left: 1.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: var(--color-accent-light);
+            text-shadow: 0 0 5px var(--color-accent);
+        }
+
+        /* ---------------------------------- */
+        /* 2. 自己紹介セクション */
+        /* ---------------------------------- */
+        #profile {
+            background-color: var(--color-background-light);
+            text-align: center;
+            /* 背景にうっすらドットパターンを追加してテック感を出す */
+            background-image: radial-gradient(#E5E7EB 1px, transparent 1px);
+            background-size: 24px 24px;
+            position: relative;
+        }
+
+        /* セクション背景に大きな光の玉（間接照明）を配置 */
+        #profile::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            height: 80%;
+            background: radial-gradient(circle, rgba(167, 139, 250, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .profile-card {
+            background-color: rgba(255, 255, 255, 0.9); /* 少し透過率を上げる */
+            backdrop-filter: blur(10px); /* すりガラス効果 */
+            border-radius: 24px;
+            padding: 4rem 2rem;
+            /* 影に色をつけて間接照明っぽくする */
+            box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.1), 0 0 30px rgba(124, 58, 237, 0.1);
+            max-width: 700px;
+            margin: 0 auto;
+            border: 1px solid rgba(124, 58, 237, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative; /* z-indexのために必要 */
+            z-index: 1;
+        }
+
+        .profile-card:hover {
+            transform: translateY(-5px);
+            /* ホバー時により強く光る */
+            box-shadow: 0 25px 50px -12px rgba(124, 58, 237, 0.3), 0 0 40px rgba(124, 58, 237, 0.2);
+        }
+
+        /* 画像代用の色付きボックス */
+        .avatar-placeholder {
+            width: 140px;
+            height: 140px;
+            /* グラデーション背景 */
+            background: linear-gradient(135deg, var(--color-accent), var(--color-accent-light));
+            border-radius: 50%;
+            margin: 0 auto 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-background-light);
+            font-size: 5rem;
+            border: 6px solid var(--color-background-light);
+            box-shadow: 0 10px 25px rgba(124, 58, 237, 0.3);
+        }
+
+        .profile-card h2 {
+            margin-bottom: 0.5rem;
+            font-size: 2.2rem;
+            letter-spacing: 0.1em;
+        }
+
+        .profile-card .info {
+            font-size: 1.1rem;
+            color: #4B5563;
+            margin-bottom: 0.5rem;
+        }
+        .profile-card .info strong {
+            color: var(--color-primary);
+            font-weight: 700;
+        }
+
+        /* ---------------------------------- */
+        /* 新規追加: SKILLSセクション */
+        /* ---------------------------------- */
+        #skills {
+            background-color: #F8FAFC;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .skill-category {
+            background-color: #FFFFFF;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border: 1px solid #E2E8F0;
+        }
+        
+        .skill-category h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            border-bottom: 2px solid var(--color-accent-light);
+            padding-bottom: 0.5rem;
+        }
+        
+        .skill-category h3 i {
+            margin-right: 0.5rem;
+            color: var(--color-accent);
+        }
+
+        .skill-item {
+            margin-bottom: 1.2rem;
+        }
+        
+        .skill-name {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.9rem;
+        }
+        
+        .progress-bar-bg {
+            width: 100%;
+            height: 10px;
+            background-color: #E2E8F0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--color-accent), var(--color-accent-light));
+            border-radius: 5px;
+            position: relative;
+            /* 発光エフェクト */
+            box-shadow: 0 0 10px var(--color-accent-glow);
+        }
+        
+        /* ---------------------------------- */
+        /* 3. ガクチカセクション（ダークモード風にアレンジ） */
+        /* ---------------------------------- */
+        #gaku-chika {
+            background-color: #111827; /* 背景を黒 */
+            color: #F3F4F6;
+            position: relative;
+            overflow: hidden;
+            /* 背景にダークな間接照明を追加 */
+            background-image: 
+                radial-gradient(circle at top right, rgba(124, 58, 237, 0.15), transparent 40%),
+                radial-gradient(circle at bottom left, rgba(6, 182, 212, 0.1), transparent 40%);
+        }
+
+        /* ガクチカのタイトルを白抜きに変更 */
+        #gaku-chika .section-title {
+            color: #FFFFFF;
+            z-index: 1; /* 背景より手前に */
+            position: relative;
+        }
+        
+        #gaku-chika .gaku-chika-content {
+            background-color: rgba(31, 41, 55, 0.8); /* 少し透過 */
+            backdrop-filter: blur(10px); /* すりガラス効果 */
+            color: #D1D5DB;
+            border-radius: 24px;
+            padding: 3rem;
+            /* 闇夜に浮くような光る影 */
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 30px rgba(124, 58, 237, 0.15);
+            max-width: 900px;
+            margin: 0 auto;
+            border-left: none; 
+            border-top: 1px solid rgba(255, 255, 255, 0.1); /* 上辺にハイライト */
+            border-bottom: 1px solid rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 上部のアクセントバーを発光させる */
+        #gaku-chika .gaku-chika-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(to right, var(--color-accent), var(--color-accent-light));
+            box-shadow: 0 0 15px var(--color-accent); /* 光らせる */
+        }
+
+        .gaku-chika-content h3 {
+            font-size: 1.8rem;
+            margin-bottom: 2.5rem;
+            padding-left: 0;
+            border-bottom: 1px solid #374151;
+            padding-bottom: 1.5rem;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+        }
+
+        .gaku-chika-content h3 i {
+            margin-right: 1rem;
+            color: var(--color-accent-light);
+            background: rgba(124, 58, 237, 0.2);
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 1.5rem;
+            /* アイコン自体も少し光らせる */
+            box-shadow: 0 0 15px rgba(124, 58, 237, 0.3);
+        }
+
+        .gaku-chika-paragraph {
+            margin-bottom: 2rem;
+            padding-left: 1.5rem;
+            border-left: 4px solid var(--color-accent);
+            /* ボーダー部分にも少し光を */
+            box-shadow: -4px 0 8px -2px rgba(124, 58, 237, 0.3);
+        }
+        
+        /* キーワードの強調 */
+        .gaku-chika-point {
+            font-weight: 700;
+            color: var(--color-accent-light); /* 明るい紫 */
+            display: block;
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+            letter-spacing: 0.05em;
+            font-family: 'Montserrat', sans-serif; /* 英語タイトルっぽく */
+        }
+
+        /* ---------------------------------- */
+        /* 新規追加: Contactセクション */
+        /* ---------------------------------- */
+        #contact {
+            background-color: #0F172A; /* さらに濃い黒 */
+            color: #FFFFFF;
+            text-align: center;
+        }
+        
+        .contact-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 700;
+            text-decoration: none;
+            font-family: 'Montserrat', sans-serif;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, var(--color-accent), var(--color-accent-light));
+            color: #FFFFFF;
+            box-shadow: 0 0 15px var(--color-accent-glow);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 25px var(--color-accent);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid #374151;
+            color: #E5E7EB;
+        }
+        
+        .btn-secondary:hover {
+            border-color: var(--color-accent-light);
+            color: var(--color-accent-light);
+            box-shadow: 0 0 10px rgba(167, 139, 250, 0.2);
+        }
+
+        /* ---------------------------------- */
+        /* 4. フッター */
+        /* ---------------------------------- */
+        footer {
+            background-color: #000000;
+            color: var(--color-background-light);
+            text-align: center;
+            padding: 3rem 0;
+            font-size: 0.9rem;
+            border-top: 1px solid #1F2937;
+        }
+        
+        footer p {
+            opacity: 0.7;
+            letter-spacing: 1px;
+        }
+
+        /* ---------------------------------- */
+        /* レスポンシブ対応 (メディアクエリ) */
+        /* ---------------------------------- */
+        @media (max-width: 768px) {
+            /* モバイル向け調整 */
+            #hero {
+                height: 250px;
+            }
+
+            .hero-content h1 {
+                font-size: 1.8rem;
+            }
+
+            .section-padding {
+                padding: 3rem 1rem;
+            }
+
+            .section-title {
+                font-size: 1.8rem;
+            }
+
+            .logo {
+                font-size: 1.2rem;
+            }
+            
+            .nav-links {
+                display: none; /* スマホでは簡易的に非表示（必要ならハンバーガーメニュー等） */
+            }
+
+            .profile-card {
+                padding: 2rem 1.5rem;
+            }
+
+            .profile-card h2 {
+                font-size: 1.6rem;
+            }
+
+            .gaku-chika-content {
+                padding: 2rem 1.5rem;
+                border-left: 5px solid var(--color-accent);
+            }
+            
+            .gaku-chika-content h3 {
+                font-size: 1.4rem;
+            }
+            
+            .gaku-chika-paragraph {
+                padding-left: 0.75rem;
+            }
+            
+            .contact-buttons {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. ヘッダー (My Portfolio) -->
+    <header>
+        <div class="container">
+            <div class="logo">My Portfolio</div>
+            <nav class="nav-links">
+                <a href="#profile">PROFILE</a>
+                <a href="#skills">SKILLS</a>
+                <a href="#gaku-chika">HISTORY</a>
+                <a href="#contact">CONTACT</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ヒーローセクション（情報系のイメージ画像） -->
+    <section id="hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>Welcome to My Portfolio</h1>
+            <p>Web Development & Algorithm Design</p>
+        </div>
+    </section>
+
+    <!-- 2. 自己紹介セクション (PROFILE) -->
+    <section id="profile" class="section-padding reveal">
+        <div class="container">
+            <h2 class="section-title">PROFILE</h2>
+            <div class="profile-card">
+                <!-- 画像代用の色付きボックスとアイコン -->
+                <div class="avatar-placeholder">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <h2>永田東碁</h2>
+                <p class="info"><strong>所属:</strong> 日本大学理工学部応用情報工学科</p>
+                <p style="margin-top: 1.5rem; color: var(--color-text);">情報科学を専攻しており、特にWebアプリケーション開発とアルゴリズム設計に情熱を注いでいます。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 新規追加: SKILLSセクション -->
+    <section id="skills" class="section-padding reveal">
+        <div class="container">
+            <h2 class="section-title">SKILLS</h2>
+            <div class="skills-grid">
+                <!-- プログラミング言語 -->
+                <div class="skill-category">
+                    <h3><i class="fas fa-code"></i> Languages</h3>
+                    <div class="skill-item">
+                        <div class="skill-name">
+                            <span>Python</span>
+                            <span>90%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: 90%;"></div>
+                        </div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-name">
+                            <span>C / C++</span>
+                            <span>80%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: 80%;"></div>
+                        </div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-name">
+                            <span>Java</span>
+                            <span>70%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: 70%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Web技術 -->
+                <div class="skill-category">
+                    <h3><i class="fas fa-laptop-code"></i> Web Dev</h3>
+                    <div class="skill-item">
+                        <div class="skill-name">
+                            <span>HTML / CSS</span>
+                            <span>85%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: 85%;"></div>
+                        </div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-name">
+                            <span>JavaScript</span>
+                            <span>75%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: 75%;"></div>
+                        </div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-name">
+                            <span>SQL / Database</span>
+                            <span>60%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: 60%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. 学生時代に力を入れたこと（ガクチカ）セクション -->
+    <section id="gaku-chika" class="section-padding reveal">
+        <div class="container">
+            <h2 class="section-title">学生時代に力を入れたこと</h2>
+            <div class="gaku-chika-content">
+                <h3><i class="fas fa-running"></i>目標達成のための継続力の獲得</h3>
+                
+                <p class="gaku-chika-paragraph">
+                    <span class="gaku-chika-point">課題の認識と目標設定</span>
+                    高校1年時、私は英語が特に苦手で偏差値は40台。先生から「英語をどうにかしよう」と指摘され、志望校合格のために偏差値を60台に乗せることを課題としました。
+                </p>
+                
+                <p class="gaku-chika-paragraph">
+                    <span class="gaku-chika-point">具体的な計画と実行</span>
+                    まず、長文読解の土台である語彙力不足を解消するため、「毎日200語の新しい単語を暗記」することを日課とし、一週間ごとに同じ単語を繰り返して定着させました。単語力がついた後、長文から抽出した文法事項を参考書で集中的に復習する学習法に切り替えました。
+                </p>
+                
+                <p class="gaku-chika-paragraph">
+                    <span class="gaku-chika-point">結果と得られた能力</span>
+                    その結果、偏差値は60台へと大きく向上しました。この経験から、目標達成のために外部からの指摘を真摯に受け止め、計画を立てて粘り強く実行し続ける継続力を身につけました。この力を貴社での課題解決に活かします。
+                </p>
+
+                <!-- 視覚的な区切り -->
+                <div style="text-align: center; margin-top: 2rem;">
+                    <i class="fas fa-check-circle" style="color: var(--color-accent); font-size: 2rem;"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 新規追加: Contactセクション -->
+    <section id="contact" class="section-padding reveal">
+        <div class="container">
+            <h2 class="section-title" style="color: #fff;">CONTACT</h2>
+            <p style="margin-bottom: 2rem; color: #cbd5e1;">制作物や経歴についてのご質問は、お気軽にご連絡ください。</p>
+            <div class="contact-buttons">
+                <a href="#" class="btn btn-primary"><i class="fas fa-envelope" style="margin-right: 10px;"></i> Email Me</a>
+                <a href="#" class="btn btn-secondary"><i class="fab fa-github" style="margin-right: 10px;"></i> GitHub</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. フッター -->
+    <footer>
+        <div class="container">
+            <p><i class="far fa-copyright"></i> 2024 My Portfolio. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- スクロールアニメーション用スクリプト -->
+    <script>
+        // スクロール時のアニメーション制御
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 150;
+
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+
+        window.addEventListener("scroll", reveal);
+        // 初期ロード時にも一度実行して、ファーストビューに入っている要素を表示
+        reveal();
+    </script>
+
+</body>
+</html>
